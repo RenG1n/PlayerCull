@@ -6,5 +6,12 @@
   "message.playercull.disabled": "PlayerCull: disabled",
   "screen.playercull.title": "PlayerCull Settings",
   "screen.playercull.toggle": "Culling: %s",
-  "screen.playercull.distance": "Render distance: %s blocks"
+  "screen.playercull.distance": "Render distance: %s blocks",
+  "screen.playercull.max_total": "Global player limit: %s",
+  "screen.playercull.preset_distance": "Preset %s: up to %s blocks",
+  "screen.playercull.preset_count": "Preset player limit: %s",
+  "screen.playercull.whitelist_name": "Player name",
+  "screen.playercull.whitelist_add": "Add to whitelist",
+  "screen.playercull.whitelist_remove": "Remove player",
+  "screen.playercull.whitelist_next": "Toggle limit"
 }
