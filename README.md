@@ -1,6 +1,6 @@
 # PlayerCull
 
-A client-side Fabric mod for Minecraft 1.21.11 that skips rendering distant player entities to reduce client rendering workload in crowded multiplayer areas.
+A client-side Fabric mod for Minecraft 1.21.4 that skips rendering distant player entities to reduce client rendering workload in crowded multiplayer areas.
 
 ## Features
 - Adjustable player render distance: 8–512 whole blocks (64 by default), measured from the active render camera. This behaves consistently in first- and third-person view.
@@ -11,11 +11,11 @@ A client-side Fabric mod for Minecraft 1.21.11 that skips rendering distant play
 - Russian and English translations.
 
 ## Requirements
-- Minecraft 1.21.11
-- Fabric Loader 0.18.1 or newer
-- Fabric API for 1.21.11
+- Minecraft 1.21.4
+- Fabric Loader 0.16.10 or newer
+- Fabric API 0.119.4+1.21.4
 - Java 21
-- Gradle 9.2.1 or newer compatible with Fabric Loom 1.14
+- Gradle 8.12 or newer compatible with Fabric Loom 1.9.2
 
 ## Build
 From the project directory, run:
