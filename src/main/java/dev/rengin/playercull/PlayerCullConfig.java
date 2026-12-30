@@ -96,6 +96,7 @@ public final class PlayerCullConfig {
         return -1;
     }
     public void addPreset() {
+        if (!presets.isEmpty() && presets.get(presets.size() - 1).distance >= 512) return;
         int distance = presets.isEmpty() ? 64 : Math.min(512, presets.get(presets.size() - 1).distance + 32);
         presets.add(new DistancePreset(distance, 5));
         sanitize(); save();
