@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
 
 public final class PlayerCullClient implements ClientModInitializer {
@@ -16,8 +16,7 @@ public final class PlayerCullClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         PlayerCullConfig.load();
-        KeyMapping.Category category = KeyMapping.Category.register(
-                Identifier.fromNamespaceAndPath(PlayerCull.MOD_ID, "controls"));
+        String category = "key.category.playercull.controls";
         toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.playercull.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F8, category));
         settingsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
