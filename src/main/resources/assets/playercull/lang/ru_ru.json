@@ -6,5 +6,12 @@
   "message.playercull.disabled": "PlayerCull: выключен",
   "screen.playercull.title": "Настройки PlayerCull",
   "screen.playercull.toggle": "Ограничение прорисовки: %s",
-  "screen.playercull.distance": "Дистанция прорисовки: %s блоков"
+  "screen.playercull.distance": "Дистанция прорисовки: %s блоков",
+  "screen.playercull.max_total": "Общий максимум игроков: %s",
+  "screen.playercull.preset_distance": "Пресет %s: до %s блоков",
+  "screen.playercull.preset_count": "Лимит в пресете: %s игроков",
+  "screen.playercull.whitelist_name": "Ник игрока",
+  "screen.playercull.whitelist_add": "Добавить в белый список",
+  "screen.playercull.whitelist_remove": "Удалить игрока",
+  "screen.playercull.whitelist_next": "Переключить лимит"
 }
