@@ -1,6 +1,10 @@
 {
   "key.category.playercull.controls": "PlayerCull",
   "key.playercull.toggle": "Включить/выключить ограничение прорисовки",
+  "key.playercull.settings": "Открыть настройки PlayerCull",
   "message.playercull.enabled": "PlayerCull: включён",
-  "message.playercull.disabled": "PlayerCull: выключен"
+  "message.playercull.disabled": "PlayerCull: выключен",
+  "screen.playercull.title": "Настройки PlayerCull",
+  "screen.playercull.toggle": "Ограничение прорисовки: %s",
+  "screen.playercull.distance": "Дистанция прорисовки: %s блоков"
 }
