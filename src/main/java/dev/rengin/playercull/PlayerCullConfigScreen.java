@@ -1,5 +1,6 @@
 package dev.rengin.playercull;
 
+import net.minecraft.Util;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -24,6 +25,10 @@ public final class PlayerCullConfigScreen extends Screen {
         int y = Math.max(12, height / 2 - 125);
         selectedPreset = Math.min(selectedPreset, Math.max(0, config.presets.size() - 1));
         selectedWhitelist = Math.min(selectedWhitelist, Math.max(0, config.whitelist.size() - 1));
+
+        addRenderableWidget(Button.builder(Component.translatable("screen.playercull.github"), b ->
+                Util.getPlatform().openUri("https://github.com/RenG1n/PlayerCull"))
+                .bounds(width - 112, 8, 104, 20).build());
 
         addRenderableWidget(Button.builder(toggleLabel(config.enabled), b -> {
             config.setEnabled(!config.enabled);
