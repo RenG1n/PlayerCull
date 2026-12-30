@@ -3,7 +3,7 @@
 A client-side Fabric mod for Minecraft 1.21.11 that skips rendering distant player entities to reduce client rendering workload in crowded multiplayer areas.
 
 ## Features
-- Adjustable player render distance: 8–512 blocks (64 by default).
+- Adjustable player render distance: 8–512 whole blocks (64 by default), measured from the active render camera. This behaves consistently in first- and third-person view.
 - In-game settings screen, opened with **F7** by default.
 - Quick enable/disable toggle with **F8** by default.
 - Both keybinds can be changed in Minecraft's Controls menu.
