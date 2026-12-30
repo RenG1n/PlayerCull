@@ -22,6 +22,9 @@ public abstract class EntityRenderDispatcherMixin {
         PlayerCullConfig config = PlayerCullConfig.get();
         if (!config.enabled || !(entity instanceof Player target)) return;
 
+        Minecraft client = Minecraft.getInstance();
+        if (target == client.player || client.level == null) return;
+
         double distanceSquared = target.distanceToSqr(cameraX, cameraY, cameraZ);
         if (distanceSquared > config.renderDistance * config.renderDistance) {
             cir.setReturnValue(false);
@@ -33,8 +36,6 @@ public abstract class EntityRenderDispatcherMixin {
                         && (entry.maxDistance == 0 || distanceSquared <= (double) entry.maxDistance * entry.maxDistance));
         if (trusted) return;
 
-        Minecraft client = Minecraft.getInstance();
-        if (client.level == null) return;
         List<Player> candidates = client.level.players().stream()
                 .filter(player -> player != client.player)
                 .filter(player -> {
