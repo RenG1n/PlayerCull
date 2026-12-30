@@ -22,7 +22,7 @@ public final class PlayerCullConfigScreen extends Screen {
     protected void init() {
         PlayerCullConfig config = PlayerCullConfig.get();
         int x = width / 2;
-        int y = Math.max(12, height / 2 - 125);
+        int y = Math.max(8, height / 2 - 145);
         selectedPreset = Math.min(selectedPreset, Math.max(0, config.presets.size() - 1));
         selectedWhitelist = Math.min(selectedWhitelist, Math.max(0, config.whitelist.size() - 1));
 
@@ -36,6 +36,15 @@ public final class PlayerCullConfigScreen extends Screen {
         }).bounds(x - 100, y, 200, 20).build());
 
         addRenderableWidget(new AbstractSliderButton(x - 100, y + 24, 200, 20,
+                Component.empty(), (config.renderDistance - 8.0) / 504.0) {
+            private int distance() { return 8 + (int)Math.round(value * 504); }
+            protected void updateMessage() {
+                setMessage(Component.translatable("screen.playercull.render_distance", distance()));
+            }
+            protected void applyValue() { config.setRenderDistance(distance()); }
+        });
+
+        addRenderableWidget(new AbstractSliderButton(x - 100, y + 47, 200, 20,
                 Component.empty(), (config.maxVisiblePlayers - 1) / 199.0) {
             private int count() { return 1 + (int)Math.round(value * 199); }
             protected void updateMessage() {
@@ -48,24 +57,24 @@ public final class PlayerCullConfigScreen extends Screen {
             config.removeLastPreset();
             selectedPreset = Math.min(selectedPreset, config.presets.size() - 1);
             rebuildWidgets();
-        }).bounds(x - 100, y + 49, 28, 20).build());
+        }).bounds(x - 100, y + 72, 28, 20).build());
         addRenderableWidget(Button.builder(Component.literal("+"), b -> {
             config.addPreset();
             selectedPreset = config.presets.size() - 1;
             rebuildWidgets();
-        }).bounds(x + 72, y + 49, 28, 20).build());
+        }).bounds(x + 72, y + 72, 28, 20).build());
         addRenderableWidget(Button.builder(Component.literal("‹"), b -> {
             selectedPreset = Math.max(0, selectedPreset - 1);
             rebuildWidgets();
-        }).bounds(x - 66, y + 49, 24, 20).build());
+        }).bounds(x - 66, y + 72, 24, 20).build());
         addRenderableWidget(Button.builder(Component.literal("›"), b -> {
             selectedPreset = Math.min(config.presets.size() - 1, selectedPreset + 1);
             rebuildWidgets();
-        }).bounds(x + 42, y + 49, 24, 20).build());
+        }).bounds(x + 42, y + 72, 24, 20).build());
 
         if (!config.presets.isEmpty()) {
             PlayerCullConfig.DistancePreset preset = config.presets.get(selectedPreset);
-            addRenderableWidget(new AbstractSliderButton(x - 100, y + 73, 200, 20,
+            addRenderableWidget(new AbstractSliderButton(x - 100, y + 119, 200, 20,
                     Component.empty(), (preset.distance - 8) / 504.0) {
                 private int distance() { return 8 + (int)Math.round(value * 504); }
                 protected void updateMessage() {
@@ -77,7 +86,7 @@ public final class PlayerCullConfigScreen extends Screen {
                     PlayerCullConfig.save();
                 }
             });
-            addRenderableWidget(new AbstractSliderButton(x - 100, y + 96, 200, 20,
+            addRenderableWidget(new AbstractSliderButton(x - 100, y + 119, 200, 20,
                     Component.empty(), preset.maxPlayers / 200.0) {
                 private int count() { return (int)Math.round(value * 200); }
                 protected void updateMessage() {
@@ -90,7 +99,7 @@ public final class PlayerCullConfigScreen extends Screen {
             });
         }
 
-        playerName = new EditBox(font, x - 100, y + 121, 200, 20,
+        playerName = new EditBox(font, x - 100, y + 167, 200, 20,
                 Component.translatable("screen.playercull.whitelist_name"));
         playerName.setMaxLength(16);
         addRenderableWidget(playerName);
@@ -99,20 +108,20 @@ public final class PlayerCullConfigScreen extends Screen {
             selectedWhitelist = Math.max(0, config.whitelist.size() - 1);
             playerName.setValue("");
             rebuildWidgets();
-        }).bounds(x - 100, y + 144, 200, 20).build());
+        }).bounds(x - 100, y + 167, 200, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("‹"), b -> {
             if (!config.whitelist.isEmpty()) selectedWhitelist = Math.max(0, selectedWhitelist - 1);
             rebuildWidgets();
-        }).bounds(x - 100, y + 168, 28, 20).build());
+        }).bounds(x - 100, y + 237, 28, 20).build());
         addRenderableWidget(Button.builder(whitelistLabel(config, selectedWhitelist), b -> {
             if (!config.whitelist.isEmpty()) selectedWhitelist = Math.min(config.whitelist.size() - 1, selectedWhitelist + 1);
             rebuildWidgets();
-        }).bounds(x - 68, y + 168, 136, 20).build());
+        }).bounds(x - 68, y + 237, 136, 20).build());
         addRenderableWidget(Button.builder(Component.literal("›"), b -> {
             if (!config.whitelist.isEmpty()) selectedWhitelist = Math.min(config.whitelist.size() - 1, selectedWhitelist + 1);
             rebuildWidgets();
-        }).bounds(x + 72, y + 168, 28, 20).build());
+        }).bounds(x + 72, y + 237, 28, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.playercull.whitelist_remove"), b -> {
             if (!config.whitelist.isEmpty()) {
                 config.whitelist.remove(selectedWhitelist);
@@ -120,11 +129,11 @@ public final class PlayerCullConfigScreen extends Screen {
                 PlayerCullConfig.save();
                 rebuildWidgets();
             }
-        }).bounds(x - 100, y + 191, 200, 20).build());
+        }).bounds(x - 100, y + 237, 200, 20).build());
 
         if (!config.whitelist.isEmpty()) {
             PlayerCullConfig.WhitelistEntry entry = config.whitelist.get(selectedWhitelist);
-            addRenderableWidget(new AbstractSliderButton(x - 100, y + 214, 200, 20,
+            addRenderableWidget(new AbstractSliderButton(x - 100, y + 237, 200, 20,
                     Component.empty(), entry.maxDistance / 512.0) {
                 private int distance() { return (int)Math.round(value * 512); }
                 protected void updateMessage() {
@@ -140,7 +149,7 @@ public final class PlayerCullConfigScreen extends Screen {
         }
 
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-                .bounds(x - 100, y + 239, 200, 20).build());
+                .bounds(x - 100, y + 262, 200, 20).build());
     }
 
     private static Component whitelistLabel(PlayerCullConfig config, int selected) {
