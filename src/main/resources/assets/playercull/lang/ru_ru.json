@@ -1,0 +1,6 @@
+{
+  "key.category.playercull.controls": "PlayerCull",
+  "key.playercull.toggle": "Включить/выключить ограничение прорисовки",
+  "message.playercull.enabled": "PlayerCull: включён",
+  "message.playercull.disabled": "PlayerCull: выключен"
+}
