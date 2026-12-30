@@ -1,6 +1,10 @@
 {
   "key.category.playercull.controls": "PlayerCull",
   "key.playercull.toggle": "Toggle distant player culling",
+  "key.playercull.settings": "Open PlayerCull settings",
   "message.playercull.enabled": "PlayerCull: enabled",
-  "message.playercull.disabled": "PlayerCull: disabled"
+  "message.playercull.disabled": "PlayerCull: disabled",
+  "screen.playercull.title": "PlayerCull Settings",
+  "screen.playercull.toggle": "Culling: %s",
+  "screen.playercull.distance": "Render distance: %s blocks"
 }
