@@ -32,18 +32,18 @@ public abstract class EntityRenderDispatcherMixin {
         }
 
         boolean trusted = config.whitelist.stream().anyMatch(entry ->
-                entry.name.equalsIgnoreCase(target.getGameProfile().getName())
+                entry.name.equalsIgnoreCase(target.getName().getString())
                         && (entry.maxDistance == 0 || distanceSquared <= (double) entry.maxDistance * entry.maxDistance));
         if (trusted) return;
 
-        List<Player> candidates = client.level.players().stream()
+        List<? extends Player> candidates = client.level.players().stream()
                 .filter(player -> player != client.player)
                 .filter(player -> {
                     double d = player.distanceToSqr(cameraX, cameraY, cameraZ);
                     return d <= config.renderDistance * config.renderDistance;
                 })
                 .filter(player -> config.whitelist.stream().noneMatch(entry ->
-                        entry.name.equalsIgnoreCase(player.getGameProfile().getName())
+                        entry.name.equalsIgnoreCase(player.getName().getString())
                                 && (entry.maxDistance == 0 || player.distanceToSqr(cameraX, cameraY, cameraZ)
                                 <= (double) entry.maxDistance * entry.maxDistance)))
                 .sorted(Comparator.comparingDouble(player -> player.distanceToSqr(cameraX, cameraY, cameraZ)))
