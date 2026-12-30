@@ -35,7 +35,8 @@ public final class PlayerCullConfigScreen extends Screen {
 
             @Override
             protected void applyValue() {
-                selectedDistance = 8.0 + value * 504.0;
+                // Use whole blocks so the displayed value always matches the saved value.
+                selectedDistance = Math.round(8.0 + value * 504.0);
             }
         });
 
