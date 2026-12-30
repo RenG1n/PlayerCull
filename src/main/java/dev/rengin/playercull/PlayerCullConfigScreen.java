@@ -100,7 +100,7 @@ public final class PlayerCullConfigScreen extends Screen {
             if (!config.whitelist.isEmpty()) selectedWhitelist = Math.max(0, selectedWhitelist - 1);
             rebuildWidgets();
         }).bounds(x - 100, y + 168, 28, 20).build());
-        addRenderableWidget(Button.builder(whitelistLabel(config), b -> {
+        addRenderableWidget(Button.builder(whitelistLabel(config, selectedWhitelist), b -> {
             if (!config.whitelist.isEmpty()) selectedWhitelist = Math.min(config.whitelist.size() - 1, selectedWhitelist + 1);
             rebuildWidgets();
         }).bounds(x - 68, y + 168, 136, 20).build());
@@ -138,9 +138,9 @@ public final class PlayerCullConfigScreen extends Screen {
                 .bounds(x - 100, y + 239, 200, 20).build());
     }
 
-    private static Component whitelistLabel(PlayerCullConfig config) {
+    private static Component whitelistLabel(PlayerCullConfig config, int selected) {
         if (config.whitelist.isEmpty()) return Component.translatable("screen.playercull.whitelist_empty");
-        PlayerCullConfig.WhitelistEntry entry = config.whitelist.get(Math.min(config.whitelist.size() - 1, 0));
+        PlayerCullConfig.WhitelistEntry entry = config.whitelist.get(Math.min(config.whitelist.size() - 1, selected));
         return Component.translatable("screen.playercull.whitelist_selected", entry.name);
     }
 
