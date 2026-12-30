@@ -5,6 +5,7 @@
   "message.playercull.enabled": "PlayerCull: включён",
   "message.playercull.disabled": "PlayerCull: выключен",
   "screen.playercull.title": "Настройки PlayerCull",
+  "screen.playercull.github": "Открыть GitHub",
   "screen.playercull.toggle": "Ограничение прорисовки: %s",
   "screen.playercull.distance": "Дистанция прорисовки: %s блоков",
   "screen.playercull.max_total": "Общий максимум игроков: %s",
