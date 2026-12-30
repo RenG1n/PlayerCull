@@ -13,5 +13,8 @@
   "screen.playercull.whitelist_name": "Player name",
   "screen.playercull.whitelist_add": "Add to whitelist",
   "screen.playercull.whitelist_remove": "Remove player",
-  "screen.playercull.whitelist_next": "Toggle limit"
+  "screen.playercull.whitelist_empty": "Whitelist is empty",
+  "screen.playercull.whitelist_selected": "Player: %s",
+  "screen.playercull.whitelist_always": "Visible: any distance",
+  "screen.playercull.whitelist_distance": "Visible up to %s blocks"
 }
