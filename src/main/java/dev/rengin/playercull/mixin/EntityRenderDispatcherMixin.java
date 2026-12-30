@@ -1,6 +1,7 @@
 package dev.rengin.playercull.mixin;
 
 import dev.rengin.playercull.PlayerCullConfig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
@@ -9,21 +10,58 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import java.util.Comparator;
+import java.util.List;
 
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-    private void playercull$skipDistantPlayers(Entity entity, Frustum frustum,
+    private void playercull$limitPlayers(Entity entity, Frustum frustum,
             double cameraX, double cameraY, double cameraZ,
             CallbackInfoReturnable<Boolean> cir) {
         PlayerCullConfig config = PlayerCullConfig.get();
-        if (!config.enabled || !(entity instanceof Player player)) return;
+        if (!config.enabled || !(entity instanceof Player target)) return;
 
-        // Measure from the actual render camera, not the local player's entity origin.
-        // This keeps the configured distance consistent in first- and third-person view.
-        double maxDistanceSquared = config.renderDistance * config.renderDistance;
-        if (player.distanceToSqr(cameraX, cameraY, cameraZ) > maxDistanceSquared) {
+        double distanceSquared = target.distanceToSqr(cameraX, cameraY, cameraZ);
+        if (distanceSquared > config.renderDistance * config.renderDistance) {
             cir.setReturnValue(false);
+            return;
         }
+
+        boolean trusted = config.whitelist.stream().anyMatch(entry ->
+                entry.name.equalsIgnoreCase(target.getGameProfile().getName())
+                        && (entry.maxDistance == 0 || distanceSquared <= (double) entry.maxDistance * entry.maxDistance));
+        if (trusted) return;
+
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null) return;
+        List<Player> candidates = client.level.players().stream()
+                .filter(player -> player != client.player)
+                .filter(player -> {
+                    double d = player.distanceToSqr(cameraX, cameraY, cameraZ);
+                    return d <= config.renderDistance * config.renderDistance;
+                })
+                .filter(player -> config.whitelist.stream().noneMatch(entry ->
+                        entry.name.equalsIgnoreCase(player.getGameProfile().getName())
+                                && (entry.maxDistance == 0 || player.distanceToSqr(cameraX, cameraY, cameraZ)
+                                <= (double) entry.maxDistance * entry.maxDistance)))
+                .sorted(Comparator.comparingDouble(player -> player.distanceToSqr(cameraX, cameraY, cameraZ)))
+                .toList();
+
+        int targetBand = config.bandFor(Math.sqrt(distanceSquared));
+        int bandCount = 0;
+        int totalCount = 0;
+        boolean visible = false;
+        for (Player player : candidates) {
+            totalCount++;
+            int band = config.bandFor(Math.sqrt(player.distanceToSqr(cameraX, cameraY, cameraZ)));
+            if (band == targetBand) bandCount++;
+            if (player == target) {
+                visible = totalCount <= config.maxVisiblePlayers
+                        && (targetBand < 0 || bandCount <= config.presets.get(targetBand).maxPlayers);
+                break;
+            }
+        }
+        if (!visible) cir.setReturnValue(false);
     }
 }
