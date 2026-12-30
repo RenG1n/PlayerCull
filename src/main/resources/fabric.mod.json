@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "playercull",
+  "version": "${version}",
+  "name": "PlayerCull",
+  "description": "Client-side player render distance limiter for crowded multiplayer worlds.",
+  "authors": ["RenG1n"],
+  "contact": { "sources": "https://github.com/RenG1n/PlayerCull" },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.rengin.playercull.PlayerCullClient"] },
+  "mixins": ["playercull.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
