@@ -39,7 +39,7 @@ public final class PlayerCullConfigScreen extends Screen {
                 Component.empty(), (config.renderDistance - 8.0) / 504.0) {
             private int distance() { return 8 + (int)Math.round(value * 504); }
             protected void updateMessage() {
-                setMessage(Component.translatable("screen.playercull.render_distance", distance()));
+                setMessage(Component.translatable("screen.playercull.distance", distance()));
             }
             protected void applyValue() { config.setRenderDistance(distance()); }
         });
