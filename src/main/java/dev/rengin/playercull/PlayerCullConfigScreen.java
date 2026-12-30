@@ -28,15 +28,19 @@ public final class PlayerCullConfigScreen extends Screen {
 
         addRenderableWidget(new AbstractSliderButton(centerX - 100, centerY - 10, 200, 20,
                 Component.empty(), (selectedDistance - 8.0) / 504.0) {
+            private int displayedDistance() {
+                return (int) Math.round(8.0 + value * 504.0);
+            }
+
             @Override
             protected void updateMessage() {
-                setMessage(Component.translatable("screen.playercull.distance", Math.round(selectedDistance)));
+                setMessage(Component.translatable("screen.playercull.distance", displayedDistance()));
             }
 
             @Override
             protected void applyValue() {
-                // Use whole blocks so the displayed value always matches the saved value.
-                selectedDistance = Math.round(8.0 + value * 504.0);
+                // Keep the stored value in sync with the whole-block value shown by the slider.
+                selectedDistance = displayedDistance();
             }
         });
 
