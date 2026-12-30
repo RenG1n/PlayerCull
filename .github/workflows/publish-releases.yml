@@ -1,0 +1,89 @@
+name: Publish PlayerCull releases
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - ".github/workflows/publish-releases.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "1.21.11"
+            ref: "main"
+            artifact: "playercull-1.21.11"
+            jar: "playercull-1.0.0.jar"
+          - minecraft: "1.21.4"
+            ref: "minecraft-1.21.4"
+            artifact: "playercull-1.21.4"
+            jar: "playercull-1.0.0+1.21.4.jar"
+    steps:
+      - name: Checkout version branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.2.1"
+      - name: Build mod
+        run: gradle build --no-daemon
+      - name: Stage release JAR
+        run: |
+          mkdir -p release
+          cp "build/libs/${{ matrix.jar }}" "release/PlayerCull-${{ matrix.minecraft }}.jar"
+      - name: Upload release JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: release/*.jar
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "1.21.11"
+            tag: "v1.0.0"
+            artifact: "playercull-1.21.11"
+            release_name: "PlayerCull 1.21.11"
+          - minecraft: "1.21.4"
+            tag: "v1.0.0-1.21.4"
+            artifact: "playercull-1.21.4"
+            release_name: "PlayerCull 1.21.4"
+    steps:
+      - name: Download built JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: release
+      - name: Update GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ matrix.tag }}
+          name: ${{ matrix.release_name }}
+          files: release/*.jar
+          overwrite_files: true
+          body: |
+            Fabric client-side player render culling mod.
+
+            Minecraft: ${{ matrix.minecraft }}
+            Java: 21
+
+            Includes configurable render distance, global and per-distance player limits, and whitelist settings.
