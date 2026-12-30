@@ -26,26 +26,30 @@ public abstract class EntityRenderDispatcherMixin {
         if (target == client.player || client.level == null) return;
 
         double distanceSquared = target.distanceToSqr(cameraX, cameraY, cameraZ);
+
+        // Whitelisted players bypass both the global distance and player-count limits.
+        for (PlayerCullConfig.WhitelistEntry entry : config.whitelist) {
+            if (entry.name.equalsIgnoreCase(target.getName().getString())) {
+                boolean inAllowedRange = entry.maxDistance == 0
+                        || distanceSquared <= (double) entry.maxDistance * entry.maxDistance;
+                cir.setReturnValue(inAllowedRange);
+                return;
+            }
+        }
+
         if (distanceSquared > config.renderDistance * config.renderDistance) {
             cir.setReturnValue(false);
             return;
         }
 
-        boolean trusted = config.whitelist.stream().anyMatch(entry ->
-                entry.name.equalsIgnoreCase(target.getName().getString())
-                        && (entry.maxDistance == 0 || distanceSquared <= (double) entry.maxDistance * entry.maxDistance));
-        if (trusted) return;
-
         List<? extends Player> candidates = client.level.players().stream()
                 .filter(player -> player != client.player)
+                .filter(player -> config.whitelist.stream().noneMatch(entry ->
+                        entry.name.equalsIgnoreCase(player.getName().getString())))
                 .filter(player -> {
                     double d = player.distanceToSqr(cameraX, cameraY, cameraZ);
                     return d <= config.renderDistance * config.renderDistance;
                 })
-                .filter(player -> config.whitelist.stream().noneMatch(entry ->
-                        entry.name.equalsIgnoreCase(player.getName().getString())
-                                && (entry.maxDistance == 0 || player.distanceToSqr(cameraX, cameraY, cameraZ)
-                                <= (double) entry.maxDistance * entry.maxDistance)))
                 .sorted(Comparator.comparingDouble(player -> player.distanceToSqr(cameraX, cameraY, cameraZ)))
                 .toList();
 
