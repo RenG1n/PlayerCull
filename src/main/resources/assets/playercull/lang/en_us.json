@@ -5,6 +5,7 @@
   "message.playercull.enabled": "PlayerCull: enabled",
   "message.playercull.disabled": "PlayerCull: disabled",
   "screen.playercull.title": "PlayerCull Settings",
+  "screen.playercull.github": "Open GitHub",
   "screen.playercull.toggle": "Culling: %s",
   "screen.playercull.distance": "Render distance: %s blocks",
   "screen.playercull.max_total": "Global player limit: %s",
