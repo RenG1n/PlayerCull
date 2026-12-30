@@ -31,3 +31,6 @@ The configuration file is created at `config/playercull.json`. It stores whether
 
 ## Important
 PlayerCull only skips client rendering for remote players beyond the configured distance. It does not remove entities, disable server synchronization, or alter server-side visibility. Other client mods may still render their own player indicators or nametags independently.
+
+
+Build validation is performed by the `Build PlayerCull` GitHub Actions workflow on pushes to this branch.
