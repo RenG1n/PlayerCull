@@ -39,6 +39,6 @@ public final class PlayerCullConfig {
     public void setRenderDistance(double distance) { this.renderDistance = distance; sanitize(); save(); }
     private void sanitize() {
         if (!Double.isFinite(renderDistance)) renderDistance = 64.0;
-        renderDistance = Math.max(8.0, Math.min(512.0, renderDistance));
+        renderDistance = Math.round(Math.max(8.0, Math.min(512.0, renderDistance)));
     }
 }
