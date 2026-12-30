@@ -3,27 +3,31 @@
 A client-side Fabric mod for Minecraft 1.21.11 that skips rendering distant player entities to reduce client rendering workload in crowded multiplayer areas.
 
 ## Features
-- Configurable player render distance (in blocks).
-- Client-side only: does not affect server tracking, networking, hitboxes, or world state.
-- Toggle the culling feature with a configurable keybind.
-- Settings are stored in the config file.
+- Adjustable player render distance: 8–512 blocks (64 by default).
+- In-game settings screen, opened with **F7** by default.
+- Quick enable/disable toggle with **F8** by default.
+- Both keybinds can be changed in Minecraft's Controls menu.
+- Client-side only: no changes to server tracking, networking, hitboxes, or world state.
+- Russian and English translations.
 
 ## Requirements
 - Minecraft 1.21.11
-- Fabric Loader
+- Fabric Loader 0.18.1 or newer
+- Fabric API for 1.21.11
 - Java 21
+- Gradle 9.2.1 or newer compatible with Fabric Loom 1.14
 
 ## Build
-Run:
+From the project directory, run:
 
 ```bash
-./gradlew build
+gradle build
 ```
 
-The mod JAR will be in `build/libs/`.
+The distributable mod JAR will be in `build/libs/`.
 
 ## Configuration
-The configuration file is created at `config/playercull.json`. The default render distance is 64 blocks.
+The configuration file is created at `config/playercull.json`. It stores whether culling is enabled and the maximum render distance.
 
 ## Important
-PlayerCull only skips client rendering for players beyond the configured distance. It does not hide player entities from the server and does not change server-side visibility or synchronization.
+PlayerCull only skips client rendering for remote players beyond the configured distance. It does not remove entities, disable server synchronization, or alter server-side visibility. Other client mods may still render their own player indicators or nametags independently.
