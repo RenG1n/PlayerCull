@@ -13,5 +13,8 @@
   "screen.playercull.whitelist_name": "Ник игрока",
   "screen.playercull.whitelist_add": "Добавить в белый список",
   "screen.playercull.whitelist_remove": "Удалить игрока",
-  "screen.playercull.whitelist_next": "Переключить лимит"
+  "screen.playercull.whitelist_empty": "Белый список пуст",
+  "screen.playercull.whitelist_selected": "Игрок: %s",
+  "screen.playercull.whitelist_always": "Видимость: любое расстояние",
+  "screen.playercull.whitelist_distance": "Видимость до %s блоков"
 }
