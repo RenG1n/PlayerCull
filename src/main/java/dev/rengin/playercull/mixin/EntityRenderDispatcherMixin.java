@@ -1,7 +1,6 @@
 package dev.rengin.playercull.mixin;
 
 import dev.rengin.playercull.PlayerCullConfig;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
@@ -19,9 +18,12 @@ public abstract class EntityRenderDispatcherMixin {
             CallbackInfoReturnable<Boolean> cir) {
         PlayerCullConfig config = PlayerCullConfig.get();
         if (!config.enabled || !(entity instanceof Player player)) return;
-        Minecraft client = Minecraft.getInstance();
-        if (client.player == null || player == client.player) return;
+
+        // Measure from the actual render camera, not the local player's entity origin.
+        // This keeps the configured distance consistent in first- and third-person view.
         double maxDistanceSquared = config.renderDistance * config.renderDistance;
-        if (player.distanceToSqr(client.player) > maxDistanceSquared) cir.setReturnValue(false);
+        if (player.distanceToSqr(cameraX, cameraY, cameraZ) > maxDistanceSquared) {
+            cir.setReturnValue(false);
+        }
     }
 }
