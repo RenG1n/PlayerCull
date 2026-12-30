@@ -1,0 +1,6 @@
+{
+  "key.category.playercull.controls": "PlayerCull",
+  "key.playercull.toggle": "Toggle distant player culling",
+  "message.playercull.enabled": "PlayerCull: enabled",
+  "message.playercull.disabled": "PlayerCull: disabled"
+}
