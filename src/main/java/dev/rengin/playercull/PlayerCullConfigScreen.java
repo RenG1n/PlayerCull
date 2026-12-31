@@ -89,7 +89,7 @@ public final class PlayerCullConfigScreen extends Screen {
             });
             addRenderableWidget(new AbstractSliderButton(x - 150, y + 153, 300, 20,
                     Component.empty(), preset.maxPlayers / 200.0) {
-                private int count() { return (int)Math.round(value * 200); }
+                private int count() { return 1 + (int)Math.round(value * 199); }
                 protected void updateMessage() {
                     setMessage(Component.translatable("screen.playercull.preset_count", selectedPreset + 1, count()));
                 }
@@ -101,7 +101,7 @@ public final class PlayerCullConfigScreen extends Screen {
         }
 
         if (addingFriend) {
-            playerName = new EditBox(font, x - 150, y + 198, 262, 20,
+            playerName = new EditBox(font, x - 150, y + 223, 262, 20,
                     Component.translatable("screen.playercull.whitelist_name"));
             playerName.setMaxLength(16);
             addRenderableWidget(playerName);
@@ -109,15 +109,15 @@ public final class PlayerCullConfigScreen extends Screen {
                 config.addWhitelist(playerName.getValue());
                 addingFriend = false;
                 rebuildWidgets();
-            }).bounds(x + 118, y + 182, 32, 20).build());
+            }).bounds(x + 118, y + 223, 32, 20).build());
         } else {
             addRenderableWidget(Button.builder(Component.translatable("screen.playercull.whitelist_add"), b -> {
                 addingFriend = true;
                 rebuildWidgets();
-            }).bounds(x - 150, y + 182, 300, 20).build());
+            }).bounds(x - 150, y + 198, 300, 20).build());
         }
 
-        int rowY = y + 223;
+        int rowY = y + (addingFriend ? 248 : 223);
         int visibleRows = Math.max(0, Math.min(config.whitelist.size(), (height - rowY - 38) / 22));
         for (int i = 0; i < visibleRows; i++) {
             final int index = i;
