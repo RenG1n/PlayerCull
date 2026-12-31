@@ -42,6 +42,7 @@ public final class PlayerCullConfigScreen extends Screen {
                 setMessage(Component.translatable("screen.playercull.distance", distance()));
             }
             protected void applyValue() { config.setRenderDistance(distance()); }
+            { updateMessage(); }
         });
 
         addRenderableWidget(new AbstractSliderButton(x - 150, y + 50, 300, 20,
@@ -51,6 +52,7 @@ public final class PlayerCullConfigScreen extends Screen {
                 setMessage(Component.translatable("screen.playercull.max_total", count()));
             }
             protected void applyValue() { config.setMaxVisiblePlayers(count()); }
+            { updateMessage(); }
         });
 
         addRenderableWidget(Button.builder(presetModeLabel(config.presetsEnabled), b -> {
@@ -89,6 +91,7 @@ public final class PlayerCullConfigScreen extends Screen {
                     presetSelector.setMessage(presetLabel(config, selectedPreset));
                     PlayerCullConfig.save();
                 }
+                { updateMessage(); }
             });
             addRenderableWidget(new AbstractSliderButton(x - 150, y + 153, 300, 20,
                     Component.empty(), (preset.maxPlayers - 1) / 199.0) {
@@ -101,6 +104,7 @@ public final class PlayerCullConfigScreen extends Screen {
                     presetSelector.setMessage(presetLabel(config, selectedPreset));
                     PlayerCullConfig.save();
                 }
+                { updateMessage(); }
             });
         }
 
