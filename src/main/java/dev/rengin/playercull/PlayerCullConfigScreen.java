@@ -88,7 +88,7 @@ public final class PlayerCullConfigScreen extends Screen {
                 }
             });
             addRenderableWidget(new AbstractSliderButton(x - 150, y + 153, 300, 20,
-                    Component.empty(), preset.maxPlayers / 200.0) {
+                    Component.empty(), (preset.maxPlayers - 1) / 199.0) {
                 private int count() { return 1 + (int)Math.round(value * 199); }
                 protected void updateMessage() {
                     setMessage(Component.translatable("screen.playercull.preset_count", selectedPreset + 1, count()));
