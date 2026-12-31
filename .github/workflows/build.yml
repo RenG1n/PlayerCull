@@ -2,7 +2,7 @@ name: Build PlayerCull
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "minecraft-1.21.4" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
