@@ -105,7 +105,7 @@ public final class PlayerCullConfigScreen extends Screen {
         }
 
         if (addingFriend) {
-            playerName = new EditBox(font, x - 150, y + 223, 262, 20,
+            playerName = new EditBox(font, x - 150, y + 198, 262, 20,
                     Component.translatable("screen.playercull.whitelist_name"));
             playerName.setMaxLength(16);
             addRenderableWidget(playerName);
@@ -113,7 +113,7 @@ public final class PlayerCullConfigScreen extends Screen {
                 config.addWhitelist(playerName.getValue());
                 addingFriend = false;
                 rebuildWidgets();
-            }).bounds(x + 118, y + 223, 32, 20).build());
+            }).bounds(x + 118, y + 198, 32, 20).build());
         } else {
             addRenderableWidget(Button.builder(Component.translatable("screen.playercull.whitelist_add"), b -> {
                 addingFriend = true;
