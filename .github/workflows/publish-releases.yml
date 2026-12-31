@@ -5,6 +5,7 @@ on:
     branches: [ "main" ]
     paths:
       - ".github/workflows/publish-releases.yml"
+      - "src/main/resources/assets/playercull/icon.png"
   workflow_dispatch:
 
 permissions:
