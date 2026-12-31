@@ -78,7 +78,7 @@ public final class PlayerCullConfig {
         whitelist.removeIf(p -> p == null || p.name == null || p.name.isBlank());
         for (DistancePreset preset : presets) {
             preset.distance = Math.max(8, Math.min(512, preset.distance));
-            preset.maxPlayers = Math.max(0, Math.min(200, preset.maxPlayers));
+            preset.maxPlayers = Math.max(1, Math.min(200, preset.maxPlayers));
         }
         for (WhitelistEntry entry : whitelist)
             entry.maxDistance = Math.max(0, Math.min(512, entry.maxDistance));
