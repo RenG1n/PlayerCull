@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 public final class PlayerCullConfig {
@@ -16,6 +15,7 @@ public final class PlayerCullConfig {
     public boolean enabled = true;
     public double renderDistance = 256.0;
     public int maxVisiblePlayers = 24;
+    public boolean presetsEnabled = true;
     public List<DistancePreset> presets = new ArrayList<>(List.of(
             new DistancePreset(64, 10), new DistancePreset(128, 8), new DistancePreset(256, 6)));
     public List<WhitelistEntry> whitelist = new ArrayList<>();
@@ -32,7 +32,6 @@ public final class PlayerCullConfig {
 
     public static final class WhitelistEntry {
         public String name;
-        // 0 means always visible; otherwise the player is visible up to this distance.
         public int maxDistance;
         public WhitelistEntry(String name, int maxDistance) {
             this.name = name;
@@ -65,15 +64,10 @@ public final class PlayerCullConfig {
         }
     }
 
-    public void setEnabled(boolean enabled) { this.enabled = enabled; save(); }
-    public void setRenderDistance(double distance) {
-        this.renderDistance = Math.max(8, Math.min(512, distance));
-        save();
-    }
-    public void setMaxVisiblePlayers(int count) {
-        maxVisiblePlayers = Math.max(1, Math.min(200, count));
-        save();
-    }
+    public void setEnabled(boolean value) { enabled = value; save(); }
+    public void setRenderDistance(double value) { renderDistance = Math.max(8, Math.min(512, value)); save(); }
+    public void setMaxVisiblePlayers(int value) { maxVisiblePlayers = Math.max(1, Math.min(200, value)); save(); }
+
     public void sanitize() {
         if (!Double.isFinite(renderDistance)) renderDistance = 256;
         renderDistance = Math.max(8, Math.min(512, renderDistance));
@@ -86,29 +80,44 @@ public final class PlayerCullConfig {
             preset.distance = Math.max(8, Math.min(512, preset.distance));
             preset.maxPlayers = Math.max(0, Math.min(200, preset.maxPlayers));
         }
-        presets.sort(Comparator.comparingInt(p -> p.distance));
         for (WhitelistEntry entry : whitelist)
             entry.maxDistance = Math.max(0, Math.min(512, entry.maxDistance));
     }
+
+    // Return the preset with the smallest distance threshold that contains the player.
     public int bandFor(double distance) {
-        for (int i = 0; i < presets.size(); i++)
-            if (distance <= presets.get(i).distance) return i;
-        return -1;
+        int selected = -1;
+        int nearestThreshold = Integer.MAX_VALUE;
+        for (int i = 0; i < presets.size(); i++) {
+            int threshold = presets.get(i).distance;
+            if (distance <= threshold && threshold < nearestThreshold) {
+                nearestThreshold = threshold;
+                selected = i;
+            }
+        }
+        return selected;
     }
+
     public void addPreset() {
-        if (!presets.isEmpty() && presets.get(presets.size() - 1).distance >= 512) return;
-        int distance = presets.isEmpty() ? 64 : Math.min(512, presets.get(presets.size() - 1).distance + 32);
-        presets.add(new DistancePreset(distance, 5));
-        sanitize(); save();
-    }
-    public void removeLastPreset() {
-        if (presets.size() > 1) presets.remove(presets.size() - 1);
+        if (presets.size() >= 16) return;
+        int maxDistance = presets.stream().mapToInt(p -> p.distance).max().orElse(32);
+        if (maxDistance >= 512) return;
+        presets.add(new DistancePreset(Math.min(512, maxDistance + 32), 5));
         save();
     }
-    public void addWhitelist(String name, int maxDistance) {
+    public void removePreset(int index) {
+        if (presets.size() > 1 && index >= 0 && index < presets.size()) {
+            presets.remove(index);
+            save();
+        }
+    }
+    public void addWhitelist(String name) {
         if (name == null || name.isBlank()) return;
-        whitelist.removeIf(entry -> entry.name.equalsIgnoreCase(name.trim()));
-        whitelist.add(new WhitelistEntry(name.trim(), maxDistance));
+        String clean = name.trim();
+        if (clean.length() > 16) clean = clean.substring(0, 16);
+        final String normalized = clean;
+        whitelist.removeIf(entry -> entry.name.equalsIgnoreCase(normalized));
+        whitelist.add(new WhitelistEntry(clean, 0));
         save();
     }
 }
