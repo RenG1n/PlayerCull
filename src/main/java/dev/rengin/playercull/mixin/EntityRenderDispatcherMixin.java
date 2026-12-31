@@ -90,8 +90,11 @@ public abstract class EntityRenderDispatcherMixin {
 
         Set<Player> visible = new HashSet<>();
         Map<Integer, Integer> bandCounts = new HashMap<>();
-        for (int i = 0; i < candidates.size() && i < config.maxVisiblePlayers; i++) {
-            Player player = candidates.get(i);
+        for (Player player : candidates) {
+            // The global limit applies to players that actually remain visible,
+            // not merely to the first N candidates before per-band limits.
+            if (visible.size() >= config.maxVisiblePlayers) break;
+
             if (!config.presetsEnabled) {
                 visible.add(player);
                 continue;
