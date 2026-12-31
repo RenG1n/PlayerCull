@@ -127,12 +127,6 @@ public final class PlayerCullConfigScreen extends Screen {
         whitelistScroll = Math.max(0, Math.min(whitelistScroll, maxScroll));
         for (int i = 0; i < Math.min(visibleRows, config.whitelist.size()); i++) {
             final int index = whitelistScroll + i;
-            EditBox friend = new EditBox(font, x - 150, rowY + i * 22, 262, 20,
-                    Component.translatable("screen.playercull.friend_name"));
-            friend.setMaxLength(16);
-            friend.setValue(config.whitelist.get(index).name);
-            friend.setEditable(false);
-            addRenderableWidget(friend);
             addRenderableWidget(Button.builder(Component.literal("−"), b -> {
                 config.whitelist.remove(index);
                 whitelistScroll = Math.min(whitelistScroll, Math.max(0, config.whitelist.size() - visibleRows));
@@ -169,6 +163,13 @@ public final class PlayerCullConfigScreen extends Screen {
         super.render(graphics, mouseX, mouseY, delta);
         int y = Math.max(8, Math.min(height / 2 - 165, height - 355));
         graphics.drawCenteredString(font, Component.translatable("screen.playercull.whitelist_title"), width / 2, y + 183, 0xFFFFFF);
+        int rowY = y + (addingFriend ? 248 : 223);
+        PlayerCullConfig config = PlayerCullConfig.get();
+        int visibleRows = Math.max(0, (height - rowY - 38) / 22);
+        for (int i = 0; i < Math.min(visibleRows, config.whitelist.size() - whitelistScroll); i++) {
+            String name = config.whitelist.get(whitelistScroll + i).name;
+            graphics.drawString(font, name, width / 2 - 145, rowY + i * 22 + 6, 0xFFFFFF);
+        }
     }
 
     private static Component presetLabel(PlayerCullConfig config, int selected) {
