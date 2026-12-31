@@ -101,7 +101,7 @@ public final class PlayerCullConfigScreen extends Screen {
         }
 
         if (addingFriend) {
-            playerName = new EditBox(font, x - 150, y + 182, 262, 20,
+            playerName = new EditBox(font, x - 150, y + 198, 262, 20,
                     Component.translatable("screen.playercull.whitelist_name"));
             playerName.setMaxLength(16);
             addRenderableWidget(playerName);
@@ -117,7 +117,7 @@ public final class PlayerCullConfigScreen extends Screen {
             }).bounds(x - 150, y + 182, 300, 20).build());
         }
 
-        int rowY = y + 207;
+        int rowY = y + 223;
         int visibleRows = Math.max(0, Math.min(config.whitelist.size(), (height - rowY - 38) / 22));
         for (int i = 0; i < visibleRows; i++) {
             final int index = i;
@@ -136,6 +136,13 @@ public final class PlayerCullConfigScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds(x - 150, height - 28, 300, 20).build());
+    }
+
+    @Override
+    public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        super.render(graphics, mouseX, mouseY, delta);
+        int y = Math.max(8, Math.min(height / 2 - 165, height - 355));
+        graphics.drawCenteredString(font, Component.translatable("screen.playercull.whitelist_title"), width / 2, y + 183, 0xFFFFFF);
     }
 
     private static Component presetLabel(PlayerCullConfig config, int selected) {
