@@ -84,14 +84,21 @@ public final class PlayerCullConfig {
             entry.maxDistance = Math.max(0, Math.min(512, entry.maxDistance));
     }
 
-    // Return the preset with the smallest distance threshold that contains the player.
+    // Select the narrowest preset that contains the distance.
+    // Preset order does not matter; duplicate thresholds use the strictest player limit.
     public int bandFor(double distance) {
         int selected = -1;
         int nearestThreshold = Integer.MAX_VALUE;
+        int strictestLimit = Integer.MAX_VALUE;
         for (int i = 0; i < presets.size(); i++) {
-            int threshold = presets.get(i).distance;
-            if (distance <= threshold && threshold < nearestThreshold) {
+            DistancePreset preset = presets.get(i);
+            int threshold = preset.distance;
+            if (distance > threshold) continue;
+
+            if (threshold < nearestThreshold
+                    || (threshold == nearestThreshold && preset.maxPlayers < strictestLimit)) {
                 nearestThreshold = threshold;
+                strictestLimit = preset.maxPlayers;
                 selected = i;
             }
         }
