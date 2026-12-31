@@ -2,6 +2,8 @@ package dev.rengin.playercull;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -45,7 +47,14 @@ public final class PlayerCullConfig {
     public static void load() {
         try {
             if (Files.exists(FILE)) {
-                PlayerCullConfig loaded = GSON.fromJson(Files.readString(FILE), PlayerCullConfig.class);
+                String json = Files.readString(FILE);
+                JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+                // Older config files predate the optional preset mode. Preserve the
+                // intended default (enabled) instead of letting Gson supply false.
+                if (!root.has("presetsEnabled") || root.get("presetsEnabled").isJsonNull()) {
+                    root.addProperty("presetsEnabled", true);
+                }
+                PlayerCullConfig loaded = GSON.fromJson(root, PlayerCullConfig.class);
                 if (loaded != null) INSTANCE = loaded;
             } else save();
         } catch (Exception exception) {
