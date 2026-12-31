@@ -16,5 +16,6 @@
   "screen.playercull.presets_empty": "Нет пресетов",
   "screen.playercull.whitelist_name": "Ник друга",
   "screen.playercull.friend_name": "Друг в белом списке",
-  "screen.playercull.whitelist_add": "Добавить друга в белый список"
+  "screen.playercull.whitelist_add": "Добавить друга в белый список",
+  "screen.playercull.whitelist_title": "Белый список друзей"
 }
