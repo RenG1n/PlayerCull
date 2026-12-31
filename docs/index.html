@@ -49,5 +49,30 @@
     <section class="bottom-cta"><div><div class="eyebrow">OPEN SOURCE</div><h2>Код открыт. Улучшения продолжаются.</h2><p>Нашёл проблему или хочешь предложить улучшение?</p></div><a class="button secondary" href="https://github.com/RenG1n/PlayerCull/issues" target="_blank" rel="noreferrer">Сообщить о проблеме ↗</a></section>
   </main>
   <footer><a class="brand" href="#home"><img src="https://raw.githubusercontent.com/RenG1n/PlayerCull/main/src/main/resources/assets/playercull/icon.png" alt=""><span>PlayerCull</span></a><span>Made for Minecraft · GPL-3.0</span><a href="https://github.com/RenG1n/PlayerCull">GitHub ↗</a></footer>
+  <script>
+    // Keep download links in sync with GitHub Releases.
+    (async () => {
+      try {
+        const response = await fetch('https://api.github.com/repos/RenG1n/PlayerCull/releases?per_page=20');
+        if (!response.ok) return;
+        const releases = await response.json();
+        const targets = [
+          { tag: 'v1.0.0', selector: '.download-card:nth-child(1) .button.primary', title: '.download-card:nth-child(1) .release-link' },
+          { tag: 'v1.0.0-1.21.4', selector: '.download-card:nth-child(2) .button.primary', title: '.download-card:nth-child(2) .release-link' }
+        ];
+        for (const target of targets) {
+          const release = releases.find(item => item.tag_name === target.tag);
+          const asset = release?.assets?.find(item => item.name.endsWith('.jar'));
+          if (!asset) continue;
+          const button = document.querySelector(target.selector);
+          const releaseLink = document.querySelector(target.title);
+          if (button) button.href = asset.browser_download_url;
+          if (releaseLink && release) releaseLink.href = release.html_url;
+        }
+      } catch (_) {
+        // Existing direct links remain available if the API is temporarily unavailable.
+      }
+    })();
+  </script>
 </body>
 </html>
