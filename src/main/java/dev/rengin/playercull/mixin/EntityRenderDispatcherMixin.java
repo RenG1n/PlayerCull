@@ -10,11 +10,27 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
+    private static Object playercull$cachedLevel;
+    private static long playercull$cachedGameTime = Long.MIN_VALUE;
+    private static long playercull$cachedX;
+    private static long playercull$cachedY;
+    private static long playercull$cachedZ;
+    private static int playercull$cachedConfigHash;
+    private static Set<Player> playercull$visiblePlayers = Set.of();
+    private static Map<String, Integer> playercull$whitelist = Map.of();
+
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private void playercull$limitPlayers(Entity entity, Frustum frustum,
             double cameraX, double cameraY, double cameraZ,
@@ -24,49 +40,98 @@ public abstract class EntityRenderDispatcherMixin {
 
         Minecraft client = Minecraft.getInstance();
         if (target == client.player || client.level == null) return;
-        double distanceSquared = target.distanceToSqr(cameraX, cameraY, cameraZ);
 
-        for (PlayerCullConfig.WhitelistEntry entry : config.whitelist) {
-            if (entry.name.equalsIgnoreCase(target.getName().getString())) {
-                boolean allowed = entry.maxDistance == 0
-                        || distanceSquared <= (double) entry.maxDistance * entry.maxDistance;
-                cir.setReturnValue(allowed);
-                return;
-            }
+        int configHash = playercull$configHash(config);
+        long gameTime = client.level.getGameTime();
+        long x = Double.doubleToLongBits(cameraX);
+        long y = Double.doubleToLongBits(cameraY);
+        long z = Double.doubleToLongBits(cameraZ);
+
+        if (playercull$cachedLevel != client.level
+                || playercull$cachedGameTime != gameTime
+                || playercull$cachedX != x || playercull$cachedY != y || playercull$cachedZ != z
+                || playercull$cachedConfigHash != configHash) {
+            playercull$rebuildCache(client, config, cameraX, cameraY, cameraZ,
+                    gameTime, x, y, z, configHash);
         }
 
-        if (distanceSquared > config.renderDistance * config.renderDistance) {
-            cir.setReturnValue(false);
+        Integer whitelistDistance = playercull$whitelist.get(target.getName().getString().toLowerCase(Locale.ROOT));
+        if (whitelistDistance != null) {
+            double distanceSquared = target.distanceToSqr(cameraX, cameraY, cameraZ);
+            cir.setReturnValue(whitelistDistance == 0
+                    || distanceSquared <= (double) whitelistDistance * whitelistDistance);
             return;
         }
 
-        List<? extends Player> candidates = client.level.players().stream()
-                .filter(player -> player != client.player)
-                .filter(player -> config.whitelist.stream().noneMatch(entry ->
-                        entry.name.equalsIgnoreCase(player.getName().getString())))
-                .filter(player -> {
-                    double d = player.distanceToSqr(cameraX, cameraY, cameraZ);
-                    return d <= config.renderDistance * config.renderDistance;
-                })
-                .sorted(Comparator.comparingDouble(player -> player.distanceToSqr(cameraX, cameraY, cameraZ)))
-                .toList();
+        if (!playercull$visiblePlayers.contains(target)) {
+            cir.setReturnValue(false);
+        }
+    }
 
-        int targetBand = config.presetsEnabled ? config.bandFor(Math.sqrt(distanceSquared)) : -1;
-        int bandCount = 0;
-        int totalCount = 0;
-        boolean visible = false;
-        for (Player player : candidates) {
-            totalCount++;
-            int band = config.presetsEnabled
-                    ? config.bandFor(Math.sqrt(player.distanceToSqr(cameraX, cameraY, cameraZ))) : -1;
-            if (targetBand >= 0 && band == targetBand) bandCount++;
-            if (player == target) {
-                visible = totalCount <= config.maxVisiblePlayers
-                        && (!config.presetsEnabled || targetBand < 0
-                            || bandCount <= config.presets.get(targetBand).maxPlayers);
-                break;
+    private static void playercull$rebuildCache(Minecraft client, PlayerCullConfig config,
+            double cameraX, double cameraY, double cameraZ, long gameTime,
+            long x, long y, long z, int configHash) {
+        Map<String, Integer> whitelist = new HashMap<>();
+        for (PlayerCullConfig.WhitelistEntry entry : config.whitelist) {
+            whitelist.put(entry.name.toLowerCase(Locale.ROOT), entry.maxDistance);
+        }
+
+        List<Player> candidates = new ArrayList<>();
+        double maxDistanceSquared = config.renderDistance * config.renderDistance;
+        for (Player player : client.level.players()) {
+            if (player == client.player || whitelist.containsKey(
+                    player.getName().getString().toLowerCase(Locale.ROOT))) continue;
+            if (player.distanceToSqr(cameraX, cameraY, cameraZ) <= maxDistanceSquared) {
+                candidates.add(player);
             }
         }
-        if (!visible) cir.setReturnValue(false);
+        candidates.sort(Comparator.comparingDouble(
+                player -> player.distanceToSqr(cameraX, cameraY, cameraZ)));
+
+        Set<Player> visible = new HashSet<>();
+        Map<Integer, Integer> bandCounts = new HashMap<>();
+        for (int i = 0; i < candidates.size() && i < config.maxVisiblePlayers; i++) {
+            Player player = candidates.get(i);
+            if (!config.presetsEnabled) {
+                visible.add(player);
+                continue;
+            }
+
+            int band = config.bandFor(Math.sqrt(player.distanceToSqr(cameraX, cameraY, cameraZ)));
+            if (band < 0) {
+                visible.add(player);
+                continue;
+            }
+            int count = bandCounts.getOrDefault(band, 0) + 1;
+            bandCounts.put(band, count);
+            if (count <= config.presets.get(band).maxPlayers) visible.add(player);
+        }
+
+        playercull$cachedLevel = client.level;
+        playercull$cachedGameTime = gameTime;
+        playercull$cachedX = x;
+        playercull$cachedY = y;
+        playercull$cachedZ = z;
+        playercull$cachedConfigHash = configHash;
+        playercull$visiblePlayers = visible;
+        playercull$whitelist = whitelist;
+    }
+
+    private static int playercull$configHash(PlayerCullConfig config) {
+        int hash = 17;
+        hash = 31 * hash + Double.hashCode(config.renderDistance);
+        hash = 31 * hash + config.maxVisiblePlayers;
+        hash = 31 * hash + Boolean.hashCode(config.presetsEnabled);
+        hash = 31 * hash + config.presets.size();
+        for (PlayerCullConfig.DistancePreset preset : config.presets) {
+            hash = 31 * hash + preset.distance;
+            hash = 31 * hash + preset.maxPlayers;
+        }
+        hash = 31 * hash + config.whitelist.size();
+        for (PlayerCullConfig.WhitelistEntry entry : config.whitelist) {
+            hash = 31 * hash + entry.name.toLowerCase(Locale.ROOT).hashCode();
+            hash = 31 * hash + entry.maxDistance;
+        }
+        return hash;
     }
 }
