@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="PlayerCull — Fabric-мод для оптимизации прорисовки игроков в Minecraft. Скачать версии для 1.21.11 и 1.21.4.">
+  <title>PlayerCull — Minecraft Fabric Mod</title>
+  <link rel="icon" type="image/png" href="../src/main/resources/assets/playercull/icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home"><img src="../src/main/resources/assets/playercull/icon.png" alt="PlayerCull"><span>PlayerCull</span></a>
+    <nav><a href="#features">Возможности</a><a href="#downloads">Скачать</a><a href="#install">Установка</a><a class="github" href="https://github.com/RenG1n/PlayerCull" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
+  </header>
+  <main>
+    <section class="hero" id="home">
+      <div class="eyebrow"><span class="dot"></span> FABRIC MOD · CLIENT-SIDE</div>
+      <h1>Меньше лишней<br><em>прорисовки.</em></h1>
+      <p class="lead">Контролируй, сколько игроков Minecraft отображается вокруг тебя. Настраивай дистанцию, лимиты и исключения — без изменений сервера.</p>
+      <div class="hero-actions"><a class="button primary" href="#downloads">Скачать мод <span>↓</span></a><a class="button secondary" href="https://github.com/RenG1n/PlayerCull" target="_blank" rel="noreferrer">Исходный код ↗</a></div>
+      <div class="hero-meta"><span>MC 1.21.11</span><span>MC 1.21.4</span><span>Java 21</span><span>GPL-3.0</span></div>
+      <div class="visual" aria-label="PlayerCull feature preview"><div class="visual-grid"></div><div class="scanline"></div><div class="hud"><span>PLAYERCULL / RENDER CONTROL</span><b>24 <small>MAX PLAYERS</small></b><div class="meter"><i></i></div><div class="hud-bottom"><span>RANGE 256 BLOCKS</span><span class="active">● ACTIVE</span></div></div><div class="orbit o1"></div><div class="orbit o2"></div><div class="cross c1">+</div><div class="cross c2">+</div></div>
+    </section>
+    <section class="section" id="features">
+      <div class="section-head"><div class="eyebrow">01 / ВОЗМОЖНОСТИ</div><h2>Настрой под себя.</h2></div>
+      <div class="feature-grid">
+        <article class="feature"><span class="num">01</span><h3>Дистанция прорисовки</h3><p>Задай общую дистанцию отображения игроков от 8 до 512 блоков.</p></article>
+        <article class="feature"><span class="num">02</span><h3>Лимит игроков</h3><p>Ограничь количество одновременно отображаемых игроков.</p></article>
+        <article class="feature"><span class="num">03</span><h3>Пресеты расстояний</h3><p>Настраивай отдельные лимиты для разных диапазонов дистанции.</p></article>
+        <article class="feature"><span class="num">04</span><h3>Белый список</h3><p>Добавляй друзей, которых нужно показывать независимо от общего лимита.</p></article>
+        <article class="feature"><span class="num">05</span><h3>Быстрое управление</h3><p>Открой настройки клавишей F7, а ограничение переключай клавишей F8.</p></article>
+        <article class="feature"><span class="num">06</span><h3>Клиентская работа</h3><p>Мод управляет только отображением игроков на твоём клиенте.</p></article>
+      </div>
+    </section>
+    <section class="section downloads" id="downloads">
+      <div class="section-head"><div class="eyebrow">02 / ЗАГРУЗКИ</div><h2>Выбери свою версию.</h2><p>Скачивай JAR-файл для соответствующей версии Minecraft.</p></div>
+      <div class="download-grid">
+        <article class="download-card"><div class="card-top"><span class="tag">LATEST BUILD</span><span class="version">1.21.11</span></div><h3>Minecraft 1.21.11</h3><p>Fabric · Java 21</p><a class="button primary wide" href="https://github.com/RenG1n/PlayerCull/releases/download/v1.0.0/PlayerCull-1.21.11.jar">Скачать .JAR <span>↓</span></a><a class="release-link" href="https://github.com/RenG1n/PlayerCull/releases/tag/v1.0.0">Страница релиза ↗</a></article>
+        <article class="download-card"><div class="card-top"><span class="tag">LATEST BUILD</span><span class="version">1.21.4</span></div><h3>Minecraft 1.21.4</h3><p>Fabric · Java 21</p><a class="button primary wide" href="https://github.com/RenG1n/PlayerCull/releases/download/v1.0.0-1.21.4/PlayerCull-1.21.4.jar">Скачать .JAR <span>↓</span></a><a class="release-link" href="https://github.com/RenG1n/PlayerCull/releases/tag/v1.0.0-1.21.4">Страница релиза ↗</a></article>
+      </div>
+      <p class="note">Загрузки ведут напрямую на GitHub Releases. Проверяй совместимость версии перед установкой.</p>
+    </section>
+    <section class="section install" id="install">
+      <div class="section-head"><div class="eyebrow">03 / УСТАНОВКА</div><h2>Запуск за пару шагов.</h2></div>
+      <ol class="steps"><li><b>Установи Fabric Loader</b><span>Для своей версии Minecraft.</span></li><li><b>Установи Fabric API</b><span>Если он требуется твоей сборке модов.</span></li><li><b>Перемести PlayerCull .JAR</b><span>В папку .minecraft/mods.</span></li><li><b>Запусти игру</b><span>F7 — настройки, F8 — включение и отключение ограничения.</span></li></ol>
+    </section>
+    <section class="bottom-cta"><div><div class="eyebrow">OPEN SOURCE</div><h2>Код открыт. Улучшения продолжаются.</h2><p>Нашёл проблему или хочешь предложить улучшение?</p></div><a class="button secondary" href="https://github.com/RenG1n/PlayerCull/issues" target="_blank" rel="noreferrer">Сообщить о проблеме ↗</a></section>
+  </main>
+  <footer><a class="brand" href="#home"><img src="../src/main/resources/assets/playercull/icon.png" alt=""><span>PlayerCull</span></a><span>Made for Minecraft · GPL-3.0</span><a href="https://github.com/RenG1n/PlayerCull">GitHub ↗</a></footer>
+</body>
+</html>
