@@ -11,6 +11,7 @@ public final class PlayerCullConfigScreen extends Screen {
     private final Screen parent;
     private int selectedPreset;
     private boolean addingFriend;
+    private int whitelistScroll;
     private EditBox playerName;
 
     public PlayerCullConfigScreen(Screen parent) {
@@ -118,17 +119,20 @@ public final class PlayerCullConfigScreen extends Screen {
         }
 
         int rowY = y + (addingFriend ? 248 : 223);
-        int visibleRows = Math.max(0, Math.min(config.whitelist.size(), (height - rowY - 38) / 22));
-        for (int i = 0; i < visibleRows; i++) {
-            final int index = i;
+        int visibleRows = Math.max(0, (height - rowY - 38) / 22);
+        int maxScroll = Math.max(0, config.whitelist.size() - visibleRows);
+        whitelistScroll = Math.max(0, Math.min(whitelistScroll, maxScroll));
+        for (int i = 0; i < Math.min(visibleRows, config.whitelist.size()); i++) {
+            final int index = whitelistScroll + i;
             EditBox friend = new EditBox(font, x - 150, rowY + i * 22, 262, 20,
                     Component.translatable("screen.playercull.friend_name"));
             friend.setMaxLength(16);
-            friend.setValue(config.whitelist.get(i).name);
+            friend.setValue(config.whitelist.get(index).name);
             friend.setEditable(false);
             addRenderableWidget(friend);
             addRenderableWidget(Button.builder(Component.literal("−"), b -> {
                 config.whitelist.remove(index);
+                whitelistScroll = Math.min(whitelistScroll, Math.max(0, config.whitelist.size() - visibleRows));
                 PlayerCullConfig.save();
                 rebuildWidgets();
             }).bounds(x + 118, rowY + i * 22, 32, 20).build());
@@ -136,6 +140,25 @@ public final class PlayerCullConfigScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds(x - 150, height - 28, 300, 20).build());
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        PlayerCullConfig config = PlayerCullConfig.get();
+        int y = Math.max(8, Math.min(height / 2 - 165, height - 355));
+        int rowY = y + (addingFriend ? 248 : 223);
+        if (mouseX >= width / 2 - 155 && mouseX <= width / 2 + 155
+                && mouseY >= rowY - 2 && mouseY < height - 32 && !config.whitelist.isEmpty()) {
+            int visibleRows = Math.max(0, (height - rowY - 38) / 22);
+            int maxScroll = Math.max(0, config.whitelist.size() - visibleRows);
+            int next = Math.max(0, Math.min(maxScroll, whitelistScroll - (int)Math.signum(verticalAmount)));
+            if (next != whitelistScroll) {
+                whitelistScroll = next;
+                rebuildWidgets();
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
