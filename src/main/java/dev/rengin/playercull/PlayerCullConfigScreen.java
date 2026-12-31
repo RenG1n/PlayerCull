@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 public final class PlayerCullConfigScreen extends Screen {
     private final Screen parent;
     private int selectedPreset;
+    private boolean addingFriend;
     private EditBox playerName;
 
     public PlayerCullConfigScreen(Screen parent) {
@@ -99,11 +100,22 @@ public final class PlayerCullConfigScreen extends Screen {
             });
         }
 
-        addRenderableWidget(Button.builder(Component.translatable("screen.playercull.whitelist_add"), b -> {
-            config.addWhitelist(playerName.getValue());
-            playerName.setValue("");
-            rebuildWidgets();
-        }).bounds(x - 150, y + 182, 300, 20).build());
+        if (addingFriend) {
+            playerName = new EditBox(font, x - 150, y + 182, 262, 20,
+                    Component.translatable("screen.playercull.whitelist_name"));
+            playerName.setMaxLength(16);
+            addRenderableWidget(playerName);
+            addRenderableWidget(Button.builder(Component.literal("+"), b -> {
+                config.addWhitelist(playerName.getValue());
+                addingFriend = false;
+                rebuildWidgets();
+            }).bounds(x + 118, y + 182, 32, 20).build());
+        } else {
+            addRenderableWidget(Button.builder(Component.translatable("screen.playercull.whitelist_add"), b -> {
+                addingFriend = true;
+                rebuildWidgets();
+            }).bounds(x - 150, y + 182, 300, 20).build());
+        }
 
         int rowY = y + 207;
         int visibleRows = Math.max(0, Math.min(config.whitelist.size(), (height - rowY - 38) / 22));
@@ -121,20 +133,6 @@ public final class PlayerCullConfigScreen extends Screen {
                 rebuildWidgets();
             }).bounds(x + 118, rowY + i * 22, 32, 20).build());
         }
-
-        playerName = new EditBox(font, x - 150, y + 182, 300, 20,
-                Component.translatable("screen.playercull.whitelist_name"));
-        playerName.setMaxLength(16);
-        // Keep the entry field below the list when there are friends; it is added after the list.
-        playerName.setY(y + 182);
-        addRenderableWidget(playerName);
-        // The add action is deliberately a separate button beneath the entry field.
-        children().removeIf(widget -> false);
-        addRenderableWidget(Button.builder(Component.translatable("screen.playercull.whitelist_add"), b -> {
-            config.addWhitelist(playerName.getValue());
-            playerName.setValue("");
-            rebuildWidgets();
-        }).bounds(x - 150, y + 207 + visibleRows * 22, 300, 20).build());
 
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds(x - 150, height - 28, 300, 20).build());
