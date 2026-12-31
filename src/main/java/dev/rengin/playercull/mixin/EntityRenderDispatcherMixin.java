@@ -24,15 +24,13 @@ public abstract class EntityRenderDispatcherMixin {
 
         Minecraft client = Minecraft.getInstance();
         if (target == client.player || client.level == null) return;
-
         double distanceSquared = target.distanceToSqr(cameraX, cameraY, cameraZ);
 
-        // Whitelisted players bypass both the global distance and player-count limits.
         for (PlayerCullConfig.WhitelistEntry entry : config.whitelist) {
             if (entry.name.equalsIgnoreCase(target.getName().getString())) {
-                boolean inAllowedRange = entry.maxDistance == 0
+                boolean allowed = entry.maxDistance == 0
                         || distanceSquared <= (double) entry.maxDistance * entry.maxDistance;
-                cir.setReturnValue(inAllowedRange);
+                cir.setReturnValue(allowed);
                 return;
             }
         }
@@ -53,17 +51,19 @@ public abstract class EntityRenderDispatcherMixin {
                 .sorted(Comparator.comparingDouble(player -> player.distanceToSqr(cameraX, cameraY, cameraZ)))
                 .toList();
 
-        int targetBand = config.bandFor(Math.sqrt(distanceSquared));
+        int targetBand = config.presetsEnabled ? config.bandFor(Math.sqrt(distanceSquared)) : -1;
         int bandCount = 0;
         int totalCount = 0;
         boolean visible = false;
         for (Player player : candidates) {
             totalCount++;
-            int band = config.bandFor(Math.sqrt(player.distanceToSqr(cameraX, cameraY, cameraZ)));
-            if (band == targetBand) bandCount++;
+            int band = config.presetsEnabled
+                    ? config.bandFor(Math.sqrt(player.distanceToSqr(cameraX, cameraY, cameraZ))) : -1;
+            if (targetBand >= 0 && band == targetBand) bandCount++;
             if (player == target) {
                 visible = totalCount <= config.maxVisiblePlayers
-                        && (targetBand < 0 || bandCount <= config.presets.get(targetBand).maxPlayers);
+                        && (!config.presetsEnabled || targetBand < 0
+                            || bandCount <= config.presets.get(targetBand).maxPlayers);
                 break;
             }
         }
