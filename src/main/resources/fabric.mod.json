@@ -36,5 +36,6 @@
         "modmenu.issues": "https://github.com/RenG1n/PlayerCull/issues"
       }
     }
-  }
+  },
+  "icon": "assets/playercull/icon.png"
 }
