@@ -9,6 +9,7 @@
   "screen.playercull.toggle": "Culling: %s",
   "screen.playercull.distance": "Render distance: %s blocks",
   "screen.playercull.max_total": "Global player limit: %s",
+  "screen.playercull.presets_mode": "Preset mode: %s",
   "screen.playercull.preset_selected": "Preset %s — %s blocks / %s players",
   "screen.playercull.preset_distance": "Preset %s — distance: %s blocks",
   "screen.playercull.preset_count": "Preset %s — maximum: %s players",
