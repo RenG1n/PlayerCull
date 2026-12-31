@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/publish-releases.yml"
       - "src/main/resources/assets/playercull/icon.png"
+      - "src/main/java/**"
+      - "src/main/resources/assets/playercull/lang/**"
   workflow_dispatch:
 
 permissions:
