@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "main", "minecraft-1.21.4" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "minecraft-1.21.4" ]
   workflow_dispatch:
 
 permissions:
