@@ -64,10 +64,11 @@ public final class PlayerCullConfigScreen extends Screen {
             selectedPreset = Math.max(0, Math.min(selectedPreset, config.presets.size() - 1));
             rebuildWidgets();
         }).bounds(x - 150, y + 102, 32, 20).build());
-        addRenderableWidget(Button.builder(presetLabel(config, selectedPreset), b -> {
+        Button presetSelector = Button.builder(presetLabel(config, selectedPreset), b -> {
             if (!config.presets.isEmpty()) selectedPreset = (selectedPreset + 1) % config.presets.size();
             rebuildWidgets();
-        }).bounds(x - 112, y + 102, 224, 20).build());
+        }).bounds(x - 112, y + 102, 224, 20).build();
+        addRenderableWidget(presetSelector);
         addRenderableWidget(Button.builder(Component.literal("+"), b -> {
             int before = config.presets.size();
             config.addPreset();
@@ -85,6 +86,7 @@ public final class PlayerCullConfigScreen extends Screen {
                 }
                 protected void applyValue() {
                     preset.distance = distance();
+                    presetSelector.setMessage(presetLabel(config, selectedPreset));
                     PlayerCullConfig.save();
                 }
             });
@@ -96,6 +98,7 @@ public final class PlayerCullConfigScreen extends Screen {
                 }
                 protected void applyValue() {
                     preset.maxPlayers = count();
+                    presetSelector.setMessage(presetLabel(config, selectedPreset));
                     PlayerCullConfig.save();
                 }
             });
