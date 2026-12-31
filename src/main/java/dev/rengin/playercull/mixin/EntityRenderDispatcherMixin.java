@@ -119,6 +119,7 @@ public abstract class EntityRenderDispatcherMixin {
 
     private static int playercull$configHash(PlayerCullConfig config) {
         int hash = 17;
+        hash = 31 * hash + Boolean.hashCode(config.enabled);
         hash = 31 * hash + Double.hashCode(config.renderDistance);
         hash = 31 * hash + config.maxVisiblePlayers;
         hash = 31 * hash + Boolean.hashCode(config.presetsEnabled);
